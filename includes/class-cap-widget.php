@@ -26,7 +26,8 @@ class Tpow_Widget
 
         wp_add_inline_script(
             'tpow-widget',
-            'window.CAP_CUSTOM_WASM_URL = ' . wp_json_encode(TPOW_PLUGIN_URL . 'assets/wasm/cap_wasm_bg.wasm') . ';'
+            'window.CAP_CUSTOM_WASM_URL = '    . wp_json_encode(TPOW_PLUGIN_URL . 'assets/wasm/cap_wasm_bg.wasm') . ';'
+            . 'window.CAP_CUSTOM_HASHWX_URL = ' . wp_json_encode(TPOW_PLUGIN_URL . 'assets/wasm/hashwx.wasm') . ';'
             . 'window.TPOW_CONFIG = ' . wp_json_encode([
                 'apiEndpoint' => (string) get_option('tpow_endpoint', ''),
                 'tokenField'  => (string) get_option('tpow_token_field', 'cap-token'),
