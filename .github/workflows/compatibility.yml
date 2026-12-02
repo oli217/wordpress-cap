@@ -1,0 +1,64 @@
+name: Compatibility checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.6']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - name: Check PHP syntax
+        run: find includes lib -name '*.php' -print0 | xargs -0 -n 1 php -l && php -l capconnect-for-wp.php && php -l uninstall.php
+      - name: Run isolated regressions
+        run: |
+          php -d error_reporting=-1 tests/woocommerce.php
+          php -d error_reporting=-1 tests/monitor.php
+      - name: Download WordPress 7.2 RC1 and WooCommerce 9.9.6 fixtures
+        run: |
+          curl --fail --location --silent --show-error https://wordpress.org/wordpress-7.2-RC1.zip -o /tmp/wordpress.zip
+          unzip -q /tmp/wordpress.zip -d /tmp/wp-test
+          curl --fail --location --silent --show-error https://downloads.wordpress.org/plugin/woocommerce.9.9.6.zip -o /tmp/woocommerce.zip
+          unzip -q /tmp/woocommerce.zip -d /tmp/wp-test/wordpress/wp-content/plugins
+      - name: Run installed-handler regressions without a database
+        env:
+          CAPCONNECT_TEST_WORDPRESS: /tmp/wp-test/wordpress
+        run: php -d error_reporting=-1 tests/native-runtime.php
+
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependency
+        run: npm install --prefix /tmp/capconnect-test-deps --no-save playwright@1.56.1
+      - name: Download WordPress 7.2 RC1 and Forminator 1.56.2 fixtures
+        run: |
+          curl --fail --location --silent --show-error https://wordpress.org/wordpress-7.2-RC1.zip -o /tmp/wordpress.zip
+          unzip -q /tmp/wordpress.zip -d /tmp/wp-test
+          curl --fail --location --silent --show-error https://downloads.wordpress.org/plugin/forminator.1.56.2.zip -o /tmp/forminator.zip
+          unzip -q /tmp/forminator.zip -d /tmp/wp-test
+      - name: Run isolated browser regressions
+        env:
+          NODE_PATH: /tmp/capconnect-test-deps/node_modules
+          CAPCONNECT_TEST_JQUERY: /tmp/wp-test/wordpress/wp-includes/js/jquery/jquery.js
+          CAPCONNECT_TEST_FORMINATOR: /tmp/wp-test/forminator/assets/js/front/front.submit.js
+        run: |
+          node tests/woocommerce-browser.cjs
+          node tests/forms-browser.cjs
+          node tests/visible-browser.cjs

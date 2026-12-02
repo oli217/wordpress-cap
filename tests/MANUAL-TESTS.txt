@@ -36,6 +36,21 @@ Der gemeldete erfolgreiche Versand ohne CAP wurde dabei nicht reproduziert.
 Live-VoiceOver/NVDA und eine vollständige WCAG-Abnahme sind noch offen.
 Das ersetzt nicht die folgenden Prüfungen auf deiner Testinstallation.
 
+WordPress 7.2 / PHP 8.6
+------------------------
+Die Kompatibilitäts-Workflowdatei prüft PHP 8.2 und 8.6, WordPress 7.2 RC1
+und die isolierten Browserabläufe mit dem zugehörigen jQuery. Vor der Freigabe
+die folgenden Fälle zusätzlich auf einer lokalen Testinstallation mit der
+endgültigen WordPress-Version und den tatsächlich verwendeten Plugins prüfen.
+WP_DEBUG und WP_DEBUG_LOG aktivieren; SCRIPT_DEBUG aktiviert jQuery Migrate
+mit sichtbaren Warnungen. Debug-Protokoll und Browserkonsole prüfen.
+
+[ ] Plugin aktivieren, Einstellungen öffnen und speichern; Verbindung testen.
+[ ] Native Formulare und die verwendeten WooCommerce-, Forminator- und
+    Gravity-Forms-Abläufe gemäß den folgenden Fällen prüfen.
+[ ] Keine dem Plugin zuordenbaren PHP-Fehler, Deprecations, JavaScript-Fehler
+    oder jQuery-Migrate-Warnungen; Änderungen anderer Plugins getrennt prüfen.
+
 Vorbereitung der manuellen Abnahme
 ---------------------------------
 1. Plugin-Versionen, Browser und aktivierte Zahlungsarten notieren.
